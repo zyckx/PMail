@@ -58,6 +58,13 @@ func init() {
 	for _, env := range envs {
 		if strings.HasPrefix(env, "PMail_ROOT=") {
 			ROOT_PATH = strings.TrimSpace(strings.ReplaceAll(env, "PMail_ROOT=", ""))
+			if ROOT_PATH != "" && !filepath.IsAbs(ROOT_PATH) {
+				var err error
+				ROOT_PATH, err = filepath.Abs(ROOT_PATH)
+				if err != nil {
+					panic(err)
+				}
+			}
 			if !strings.HasSuffix(ROOT_PATH, "/") {
 				ROOT_PATH += "/"
 			}
