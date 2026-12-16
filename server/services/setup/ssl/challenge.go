@@ -4,6 +4,7 @@ import (
 	"github.com/Jinnrry/pmail/utils/context"
 	"github.com/go-acme/lego/v4/challenge/dns01"
 	log "github.com/sirupsen/logrus"
+	"sync"
 	"time"
 )
 
@@ -44,34 +45,34 @@ func GetHttpChallengeInstance() *HttpChallenge {
 }
 
 type DNSChallenge struct {
+	mu       sync.RWMutex
 	AuthInfo map[string]*authInfo
 }
 
-var dnsInstance *DNSChallenge
+var dnsInstance = &DNSChallenge{AuthInfo: make(map[string]*authInfo)}
 
 func GetDnsChallengeInstance() *DNSChallenge {
-	if dnsInstance == nil {
-		dnsInstance = &DNSChallenge{
-			AuthInfo: map[string]*authInfo{},
-		}
-	}
 	return dnsInstance
 }
 
 func (h *DNSChallenge) Present(domain, token, keyAuth string) error {
 	info := dns01.GetChallengeInfo(domain, keyAuth)
 	log.Infof("Presenting challenge Info : %+v", info)
+	h.mu.Lock()
 	h.AuthInfo[token] = &authInfo{
 		Domain:  info.FQDN,
 		Token:   token,
 		KeyAuth: info.Value,
 	}
+	h.mu.Unlock()
 	log.Infof("SSL Log:%s %s %s", domain, token, keyAuth)
 	return nil
 }
 
 func (h *DNSChallenge) CleanUp(domain, token, keyAuth string) error {
+	h.mu.Lock()
 	delete(h.AuthInfo, token)
+	h.mu.Unlock()
 	return nil
 }
 
@@ -88,6 +89,8 @@ type DNSItem struct {
 }
 
 func (h *DNSChallenge) GetDNSSettings(ctx *context.Context) []*DNSItem {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
 	ret := []*DNSItem{}
 	for _, info := range h.AuthInfo {
 		ret = append(ret, &DNSItem{
