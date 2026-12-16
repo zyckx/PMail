@@ -125,7 +125,7 @@
     </div>
 
     <el-alert :closable="false" title="Warning!" type="error" center
-              v-if="active === 5 && sslSettings.type === 0 && port !== 80" :description="lang.autoSSLWarn"/>
+              v-if="active === 5 && sslSettings.type === '0' && sslSettings.challenge === 'http' && port !== 80" :description="lang.autoSSLWarn"/>
 
     <div v-if="active === 5" class="ctn">
       <div class="desc">
