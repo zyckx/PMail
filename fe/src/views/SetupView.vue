@@ -390,7 +390,7 @@ const setSSLConfig = () => {
       fullscreenLoading.value = false;
       ElMessage.error(res.errorMsg)
     } else {
-      if (sslType === 2) {
+      if (sslType === "2") {
         fullscreenLoading.value = false;
         dnsChecking.value = true;
         getSSLDNSParams();
@@ -450,17 +450,11 @@ const getSSLDNSParams = () => {
       ElMessage.error(res.errorMsg)
     } else {
       sslSettings.paramsList = res.data
-      console.log(sslSettings.paramsList)
+      if (sslSettings.paramsList.length === 0) {
+        setTimeout(getSSLDNSParams, 1000)
+      }
     }
   })
-
-  if (sslSettings.paramsList.length === 0) {
-    setTimeout(function () {
-      getSSLDNSParams()
-    }, 1000);
-  }
-
-
 }
 
 
